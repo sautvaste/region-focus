@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>区域聚焦 · 测试页</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #eef1f6;
+    color: #0f172a;
+    font: 15px/1.65 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 26px;
+    height: 60px; padding: 0 28px;
+    background: #0f172a; color: #e2e8f0;
+    font-size: 14px;
+  }
+  .top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; }
+  .top .brand i {
+    width: 22px; height: 22px; border-radius: 7px; display: inline-block;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+  }
+  .top nav { display: flex; gap: 18px; color: #94a3b8; }
+  .top nav b { color: #fff; font-weight: 600; }
+  .top .spacer { flex: 1; }
+  .top .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+  }
+
+  .hero {
+    max-width: 1240px; margin: 22px auto 0; padding: 0 24px;
+  }
+  .hero .panel {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 26px 30px; border-radius: 18px; color: #e0f2fe;
+    background: radial-gradient(120% 160% at 0% 0%, #1d4ed8 0%, #0f172a 70%);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, .18);
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .3px; }
+  .hero p { margin: 0; color: #93c5fd; font-size: 13.5px; }
+  .hero button {
+    border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 600;
+    background: #38bdf8; color: #082f49; cursor: pointer;
+  }
+
+  .layout {
+    max-width: 1240px; margin: 18px auto 60px; padding: 0 24px;
+    display: flex; gap: 18px; align-items: flex-start;
+  }
+  .sidebar {
+    width: 216px; flex: none; padding: 16px 14px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+    font-size: 13.5px;
+  }
+  .sidebar h3 { margin: 4px 6px 10px; font-size: 12px; color: #64748b; letter-spacing: .08em; }
+  .sidebar a {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px;
+    color: #334155; text-decoration: none;
+  }
+  .sidebar a.on { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .sidebar a i { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
+  .sidebar a.on i { background: #2563eb; }
+
+  /* 故意制造 containing block / 裁剪，验证聚焦时会解除 */
+  .content { flex: 1; min-width: 0; transform: translateZ(0); translate: 0 0; scale: 1; overflow: hidden; border-radius: 2px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .toolbar h2 { margin: 0; font-size: 17px; }
+  .toolbar .chips { display: flex; gap: 8px; }
+  .chip {
+    padding: 6px 11px; border-radius: 999px; font-size: 12.5px;
+    background: #fff; border: 1px solid #dbe3ee; color: #475569;
+  }
+  .chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+  #target-section {
+    margin: 0 0 18px; padding: 22px 24px; border-radius: 16px;
+    background: transparent;
+  }
+  #target-section h3 { margin: 0 0 8px; font-size: 19px; }
+  #target-section p { margin: 0 0 10px; color: #334155; max-width: 780px; }
+  #target-section ul { margin: 0; padding-left: 20px; color: #475569; font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+  }
+  .card .k { font-size: 12px; color: #64748b; letter-spacing: .04em; }
+  .card .v { font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+  .card .d { font-size: 12.5px; color: #16a34a; }
+  .card .d.down { color: #dc2626; }
+  #target-card { grid-column: span 2; display: flex; gap: 18px; align-items: stretch; }
+  #target-card .left { flex: 1; min-width: 0; }
+  #target-card h3 { margin: 2px 0 6px; font-size: 18px; }
+  #target-card p { margin: 0 0 12px; color: #475569; font-size: 14px; }
+  #target-card .metrics { display: flex; gap: 22px; }
+  #target-card .metrics div b { display: block; font-size: 21px; }
+  #target-card .metrics div span { font-size: 12px; color: #64748b; }
+  #target-card canvas { width: 236px; height: 132px; flex: none; border-radius: 10px; background: #f8fafc; }
+
+  /* 竖版长内容：用来验证「宽度 80% + 纵向滚动」 */
+  #target-tall {
+    width: 640px; max-width: 100%;
+    margin-top: 20px; padding: 26px 28px 30px;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+  }
+  #target-tall h3 { margin: 4px 0 10px; font-size: 20px; }
+  #target-tall p { margin: 0 0 12px; color: #475569; font-size: 14px; }
+  #target-tall .blk {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+    background: #f8fafc; border: 1px solid #eef2f7;
+  }
+  #target-tall .blk b { display: block; margin-bottom: 4px; font-size: 14px; }
+  #target-tall .blk span { color: #64748b; font-size: 13px; }
+
+  footer {
+    padding: 22px 28px; color: #94a3b8; font-size: 12.5px;
+    border-top: 1px solid #e2e8f0; background: #f8fafc;
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <span class="brand"><i></i>Atlas 控制台</span>
+    <nav><b>概览</b><span>项目</span><span>报表</span><span>设置</span></nav>
+    <span class="spacer"></span>
+    <span class="avatar"></span>
+  </header>
+
+  <section class="hero">
+    <div class="panel">
+      <div>
+        <h1>本周业务概览</h1>
+        <p>数据每 15 分钟同步一次 · 最后更新 14:30</p>
+      </div>
+      <button>导出报表</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>导航</h3>
+      <a class="on" href="#"><i></i>总览</a>
+      <a href="#"><i></i>订单分析</a>
+      <a href="#"><i></i>渠道对比</a>
+      <a href="#"><i></i>异常监控</a>
+      <h3 style="margin-top:18px">快捷入口</h3>
+      <a href="#"><i></i>新建报表</a>
+      <a href="#"><i></i>数据字典</a>
+    </aside>
+
+    <main class="content">
+      <div class="toolbar">
+        <h2>经营数据</h2>
+        <div class="chips">
+          <span class="chip on">近 7 天</span>
+          <span class="chip">近 30 天</span>
+          <span class="chip">本季度</span>
+        </div>
+      </div>
+
+      <section id="target-section">
+        <h3>本周结论</h3>
+        <p>整体成交额环比上升 12.4%，主要来自华东与华南两个区域；新客转化率略有回落，
+           建议在下周把预算向复购人群倾斜，并关注退款率的短期波动。</p>
+        <ul>
+          <li>华东区域贡献了 46% 的增量，客单价提升 3.1%</li>
+          <li>华南区域新客占比 38%，首单转化仍有提升空间</li>
+          <li>退款率 2.7%，高于近 8 周均值 0.4 个百分点</li>
+        </ul>
+      </section>
+
+      <div class="grid">
+        <article id="target-card" class="card">
+          <div class="left">
+            <div class="k">GMV / 近 7 天</div>
+            <h3>成交额趋势</h3>
+            <p>较上周同期增长 12.4%，其中移动端占比 71%。</p>
+            <div class="metrics">
+              <div><b>¥ 1,284,900</b><span>成交额</span></div>
+              <div><b>8,412</b><span>订单数</span></div>
+              <div><b>¥ 152.7</b><span>客单价</span></div>
+            </div>
+          </div>
+          <canvas id="chart" width="472" height="264"></canvas>
+        </article>
+
+        <article class="card">
+          <div class="k">新增用户</div>
+          <div class="v">1,208</div>
+          <div class="d">+8.2% 环比上周</div>
+        </article>
+        <article class="card">
+          <div class="k">退款率</div>
+          <div class="v">2.7%</div>
+          <div class="d down">+0.4pt 环比上周</div>
+        </article>
+        <article class="card">
+          <div class="k">转化率</div>
+          <div class="v">4.9%</div>
+          <div class="d">+0.3pt 环比上周</div>
+        </article>
+        <article class="card">
+          <div class="k">客单价</div>
+          <div class="v">¥ 152.7</div>
+          <div class="d">+3.1% 环比上周</div>
+        </article>
+        <article class="card">
+          <div class="k">总订单</div>
+          <div class="v">8,412</div>
+          <div class="d">+6.8% 环比上周</div>
+        </article>
+      </div>
+
+      <article id="target-tall">
+        <div class="k">竖版内容 · 长文</div>
+        <h3>区域聚焦使用说明</h3>
+        <p>这是一块明显高于窗口的竖版区域。聚焦后宽度固定为窗口的 80%，高度按比例放大，
+           超出的部分通过滚轮、↑ ↓、PageUp / PageDown、Home / End 查看。</p>
+
+        <div class="blk"><b>1. 选择区域</b><span>点击工具栏图标后，页面进入拾取模式，移动鼠标高亮目标。</span></div>
+        <div class="blk"><b>2. 精确层级</b><span>单击最深层元素；按 ↑ 选父级，↓ 回到鼠标下的最深层元素。</span></div>
+        <div class="blk"><b>3. 聚焦显示</b><span>只有选中的区域保留，其他元素全部隐藏，页面背景保持原来的颜色。</span></div>
+        <div class="blk"><b>4. 滚动查看</b><span>内容比窗口高时，右侧会出现滚动条，可用滚轮或键盘继续阅读。</span></div>
+        <div class="blk"><b>5. 退出还原</b><span>按 Esc、点击底部还原按钮，或再次点击工具栏图标即可退出。</span></div>
+        <div class="blk"><b>6. 窗口适配</b><span>改变窗口大小时，缩放比例与滚动位置会自动重新计算。</span></div>
+        <div class="blk"><b>7. 保持交互</b><span>聚焦区域仍然是原始 DOM，视频、画布与输入框都可以继续操作。</span></div>
+        <div class="blk"><b>8. 滚动到底</b><span>按 End 或继续滚动，可以到达这块长内容的底部，底部会保留 16px 边距。</span></div>
+      </article>
+    </main>
+  </div>
+
+  <footer>Atlas 控制台 · 仅用于扩展功能演示</footer>
+
+  <script>
+    // 画一张柱状图，用来验证聚焦后 canvas 仍然保持内容
+    (function drawChart() {
+      const cv = document.getElementById('chart');
+      const ctx = cv.getContext('2d');
+      const dpr = 2;
+      cv.width = 236 * dpr;
+      cv.height = 132 * dpr;
+      const W = cv.width;
+      const H = cv.height;
+      ctx.scale(dpr, dpr);
+      const bars = [38, 52, 44, 66, 58, 74, 69];
+      const labels = ['一', '二', '三', '四', '五', '六', '日'];
+      const pad = 18;
+      const gap = 8;
+      const bw = (W / dpr - pad * 2 - gap * (bars.length - 1)) / bars.length;
+      const max = 80;
+      for (let i = 0; i < bars.length; i++) {
+        const h = ((H / dpr - 34) * bars[i]) / max;
+        const x = pad + i * (bw + gap);
+        const y = H / dpr - 22 - h;
+        const g = ctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, '#38bdf8');
+        g.addColorStop(1, '#2563eb');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, h, 4);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[i], x + bw / 2, H / dpr - 6);
+      }
+    })();
+  </script>
+
+  <script src="../content.js"></script>
+  <script>
+    // 自动测试：?mode=hover|focus|restore|none&target=card|section
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const mode = params.get('mode') || 'none';
+      const sel = params.get('target') === 'section' ? '#target-section' : '#target-card';
+
+      function fire(type, x, y) {
+        window.dispatchEvent(
+          new MouseEvent(type, {
+            clientX: x, clientY: y, bubbles: true, cancelable: true, view: window,
+          })
+        );
+      }
+
+      function run() {
+        if (mode === 'none') return;
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const api = window.__regionFocus__;
+        if (!api) return;
+        api.toggle(); // 模拟点击扩展图标，进入拾取模式
+        const r = el.getBoundingClientRect();
+        // 点右上角内边距，确保 elementFromPoint 命中容器本身
+        const x = Math.round(r.right - 9);
+        const y = Math.round(r.top + 9);
+        fire('mousemove', x, y);
+        if (mode === 'hover') return;
+        setTimeout(function () {
+          fire('mousedown', x, y);
+          fire('mouseup', x, y);
+          fire('click', x, y);
+          if (mode === 'restore') {
+            setTimeout(function () { window.__regionFocus__.exit(); }, 350);
+          }
+        }, 180);
+      }
+
+      window.addEventListener('load', function () {
+        setTimeout(run, 120);
+      });
+    })();
+  </script>
+</body>
+</html>

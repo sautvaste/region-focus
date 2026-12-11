@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>区域聚焦 · 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <img class="logo" src="icons/icon128.png" alt="">
+      <div class="hero-copy">
+        <h1>区域聚焦</h1>
+        <p>已记住的页面区域。打开同一站点、同一路径类型的页面时，会自动只显示记住的区域。</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn ghost" id="refresh">刷新</button>
+        <button type="button" class="btn danger" id="clear">清空全部</button>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="count">0</b><span>页面记忆</span></div>
+      <div class="stat"><b id="autoCount">0</b><span>自动应用已启用</span></div>
+      <div class="stat wide"><b id="permState">检查中…</b><span>站点授权</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="list-head">
+      <h2>已配置的规则</h2>
+      <span class="hint">每个页面路径类型一条记忆；同类页面共用，重新框选只更新本页类型</span>
+    </div>
+
+    <section class="rules" id="rules" aria-live="polite"></section>
+
+    <section class="empty" id="empty" hidden>
+      <div class="empty-icon">◎</div>
+      <h2>还没有记住任何区域</h2>
+      <p>在页面上点击扩展图标，框选区域后选择「记住此页」，记忆会出现在这里。</p>
+    </section>
+
+    <section class="notes">
+      <p>站点授权只需申请一次。删除规则不会收回授权，可在浏览器扩展详情页的「网站访问权限」中手动调整。</p>
+      <p>首页、帖子页等不同路径的页面会分别保存；帖子链接中的数字 ID 会被视为同一类页面。若当前页面没有匹配的区域，页面会恢复原样。</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="options.js"></script>
+</body>
+</html>
